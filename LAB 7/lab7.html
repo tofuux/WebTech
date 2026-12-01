@@ -1,0 +1,173 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>JSON Converter</title>
+
+    <style>
+        body {
+            text-align: center;
+            font-family: Arial;
+            background: lightgray;
+        }
+
+        textarea, button {
+            margin: 8px;
+            padding: 8px;
+        }
+
+        textarea {
+            width: 80%;
+            height: 120px;
+        }
+
+        button {
+            background: blue;
+            color: white;
+            border: 0;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: darkblue;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h2>JSON Converter</h2>
+
+    <textarea id="data"
+        placeholder="Enter JSON or CSV or String"></textarea>
+
+    <br>
+
+    <button onclick="object()">JSON to Object</button>
+
+    <button onclick="date()">JSON Date</button>
+
+    <button onclick="CSV()">JSON to CSV</button>
+
+    <button onclick="json()">CSV to JSON</button>
+
+    <button onclick="hash()">Generate Hash</button>
+
+    <br>
+
+    <textarea id="output"
+        placeholder="Output will appear here"
+        readonly></textarea>
+
+    <script>
+
+        // 1. JSON to Object
+        function object() {
+            try {
+                var result = JSON.parse(data.value);
+
+                output.value = Object.entries(result)
+                    .map(([key, value]) => key + " : " + JSON.stringify(value))
+                    .join("\n");
+            }
+            catch (e) {
+                output.value = "Invalid JSON";
+            }
+        }
+
+        // 2. JSON Date Conversion
+        function date() {
+            try {
+                var result = new Date(
+                    JSON.parse(data.value).date
+                );
+
+                output.value = result.toString();
+            }
+            catch (e) {
+                output.value = "Invalid Date or JSON";
+            }
+        }
+
+        // 3. JSON to CSV
+        function CSV() {
+            try {
+                var x = JSON.parse(data.value);
+
+                if (!Array.isArray(x) || x.length === 0) {
+                    throw new Error();
+                }
+
+                var keys = Object.keys(x[0]);
+
+                var csv = keys.join(",") + "\n";
+
+                x.forEach(function(a) {
+                    csv += keys.map(k =>
+                        JSON.stringify(a[k] ?? "")
+                    ).join(",") + "\n";
+                });
+
+                output.value = csv;
+            }
+            catch (e) {
+                output.value = "Invalid JSON Array";
+            }
+        }
+
+        // 4. CSV to JSON
+        function json() {
+            try {
+                var lines = data.value.trim().split("\n");
+
+                var keys = lines[0].split(",");
+
+                var x = [];
+
+                for (var i = 1; i < lines.length; i++) {
+
+                    var values = lines[i].split(",");
+                    var obj = {};
+
+                    for (var j = 0; j < keys.length; j++) {
+                        obj[keys[j]] = values[j];
+                    }
+
+                    x.push(obj);
+                }
+
+                output.value = JSON.stringify(x, null, 2);
+            }
+            catch (e) {
+                output.value = "Invalid CSV";
+            }
+        }
+
+        // 5. SHA-256 Hash Generation
+        async function hash() {
+            try {
+                var str = data.value;
+
+                var bytes = new TextEncoder().encode(str);
+
+                var result = await crypto.subtle.digest(
+                    "SHA-256", bytes
+                );
+
+                var hashArray = Array.from(new Uint8Array(result));
+
+                var hash = hashArray.map(function(b) {
+                    return b.toString(16).padStart(2, "0");
+                }).join("");
+
+                output.value = "SHA-256: " + hash;
+            }
+            catch (e) {
+                output.value = "Hash generation failed. Use HTTPS or localhost.";
+            }
+        }
+
+    </script>
+
+</body>
+</html>
